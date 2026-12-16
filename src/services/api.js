@@ -9,7 +9,7 @@ export const REGIONS = {
 
 // Initial base URL based on saved region
 const getBaseURL = () => {
-    const savedRegion = localStorage.getItem("hora_region") || "DEV";
+    const savedRegion = localStorage.getItem("hora_region") || "PROD";
     return REGIONS[savedRegion] || REGIONS.PROD;
 };
 
