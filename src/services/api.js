@@ -4,13 +4,13 @@ import axios from "axios";
 export const REGIONS = {
   DEV   : "https://hora-dev-backend.onrender.com",
   STAGE : "https://backend-sd-c6i1.onrender.com",
-  PROD  : "https://backend-sd-c6i1.onrender.com"
+  PROD  : "https://api.hora.team"
 };
 
 // Initial base URL based on saved region
 const getBaseURL = () => {
     const savedRegion = localStorage.getItem("hora_region") || "DEV";
-    return REGIONS[savedRegion] || REGIONS.DEV;
+    return REGIONS[savedRegion] || REGIONS.PROD;
 };
 
 const api = axios.create({
