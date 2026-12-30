@@ -172,17 +172,6 @@ form { width: 100%; }
 }
 
 // Inline field error message
-.field-error {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: $error;
-  font-size: 12px;
-  font-weight: 500;
-  margin-top: 5px;
-
-  svg { flex-shrink: 0; }
-}
 
 // Eye toggle button
 .toggle-pass {
@@ -203,41 +192,6 @@ form { width: 100%; }
 }
 
 // ── Form options row ──────────────────────────────────────────
-.form-options {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
-
-.remember-me {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-
-  input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: $hora;
-    cursor: pointer;
-  }
-
-  span {
-    font-size: 13px;
-    color: $text-sub;
-  }
-}
-
-.forgot-link {
-  font-size: 13px;
-  font-weight: 600;
-  color: $hora;
-  text-decoration: none;
-  transition: color 0.15s;
-
-  &:hover { color: $hora-light; }
-}
 
 // ── Submit button ─────────────────────────────────────────────
 .sign-in-btn {
@@ -300,44 +254,7 @@ form { width: 100%; }
       radial-gradient(circle at 80% 80%, rgba(90,95,214,0.3) 0%, transparent 50%);
   }
 
-  .quote-container {
-    position: relative;
-    z-index: 1;
-
-    .quote-mark {
-      font-family: 'Syne', sans-serif;
-      font-size: 72px;
-      line-height: 0.5;
-      color: rgba(255,255,255,0.2);
-      margin-bottom: 16px;
-    }
-
-    p {
-      font-size: 15px;
-      line-height: 1.7;
-      color: rgba(255,255,255,0.85);
-      font-style: italic;
-      max-width: 320px;
-    }
-  }
 }
 
-// ── Loading state (full page) ─────────────────────────────────
-.loading-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  font-size: 14px;
-  color: $text-muted;
-  gap: 10px;
-
-  &::before {
-    content: '';
-    width: 18px; height: 18px;
-    border: 2px solid rgba(90,95,214,0.2);
-    border-top-color: $hora;
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-  }
-}
+.auth-help { margin-top: 18px; font-size: 13px; color: $text-sub; }
+.auth-left .region-select-wrap { margin-bottom: 18px; }

@@ -14,5 +14,11 @@ export default defineConfig({
     },
     // Set explicit origin for dev server if multiple instances run
     origin: 'http://localhost:5175'
-  }
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: './test/setup.js',
+    env: { VITE_DEMO_BACKEND_URL: 'https://demo-backend.test' },
+  },
 })

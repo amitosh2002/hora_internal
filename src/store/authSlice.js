@@ -1,43 +1,21 @@
 import { createSlice } from "@reduxjs/toolkit";
-
-const initialState = {
-  isAuthenticated: !!localStorage.getItem("internal_token"),
-  user: null,
-  loading: false,
-  error: null,
-};
+import { session } from "../services/api";
 
 const authSlice = createSlice({
   name: "auth",
-  initialState,
+  // user is loaded from the server when a saved login is reopened (see ToolBoxLayout).
+  initialState: () => ({ isAuthenticated: session.hasSession(), user: null }),
   reducers: {
-    loginStart: (state) => {
-      state.loading = true;
-      state.error = null;
-    },
-    loginSuccess: (state, action) => {
+    signedIn: (state, action) => {
       state.isAuthenticated = true;
-      state.user = action.payload.user;
-      state.loading = false;
-      state.error = null;
-    },
-    loginFailure: (state, action) => {
-      state.isAuthenticated = false;
-      state.user = null;
-      state.loading = false;
-      state.error = action.payload;
-    },
-    logout: (state) => {
-      state.isAuthenticated = false;
-      state.user = null;
-      localStorage.removeItem("internal_token");
-    },
-    setUser: (state, action) => {
       state.user = action.payload;
-      state.isAuthenticated = true;
-    }
+    },
+    signedOut: (state) => {
+      state.isAuthenticated = false;
+      state.user = null;
+    },
   },
 });
 
-export const { loginStart, loginSuccess, loginFailure, logout, setUser } = authSlice.actions;
+export const { signedIn, signedOut } = authSlice.actions;
 export default authSlice.reducer;
