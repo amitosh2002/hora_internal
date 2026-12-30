@@ -20,6 +20,19 @@ describe("regions", () => {
     expect(session.http.defaults.baseURL).toBe("https://api.hora.team");
   });
 
+  it("keeps showing the region this tab changes when another tab switches", async () => {
+    await openApp("/");
+    await screen.findByLabelText("Region");
+    localStorage.setItem("hora_region", "DEV"); // the other tab
+    const toggle = screen.getByRole("button", { name: "Sidebar" });
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+
+    expect(screen.getByLabelText("Region")).toHaveValue("PROD");
+    const { session } = await import("../src/services/api");
+    expect(session.http.defaults.baseURL).toBe("https://api.hora.team");
+  });
+
   it("ignores an unknown saved region", async () => {
     localStorage.setItem("hora_region", "toString");
     expect((await load()).getRegion()).toBe("PROD");
@@ -70,6 +83,7 @@ describe("when a login is over", () => {
 
 describe("signing in and out", () => {
   it("signs in, then out", async () => {
+    localStorage.setItem("internal_token:DEMO", "demo");
     await openApp("/login", {
       token: null,
       routes: { "POST /api/internal/auth/login": [200, { token: "new", user: { id: "me", name: "Sam", accessType: 400 } }] },
@@ -85,12 +99,16 @@ describe("signing in and out", () => {
     fireEvent.click(screen.getByRole("button", { name: "Log out" }));
     expect(await screen.findByText("Welcome back")).toBeInTheDocument();
     expect(localStorage.getItem("internal_token:PROD")).toBeNull();
+    expect(localStorage.getItem("internal_token:DEMO")).toBeNull();
   });
 
   it("does not guess who is signed in when the account cannot be loaded", async () => {
     // It used to show "Super Admin" until the account arrived.
     await openApp("/", { routes: { "GET /api/internal/auth/me": [500, {}] } });
     expect(await screen.findByRole("button", { name: "Try again" })).toBeInTheDocument();
+    // A region that is down must not lock staff out of the others.
+    expect(screen.getByLabelText("Region")).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText(/super admin/i)).not.toBeInTheDocument());
   });
 });

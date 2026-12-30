@@ -58,13 +58,18 @@ export default function ServicesPage() {
   const canDelete = useCan(LEVEL.ADMIN);
   const [search, setSearch] = useState("");
   const [plan, setPlan] = useState("ALL");
+  const [state, setState] = useState("ALL");
   const [editing, setEditing] = useState(null); // a service, or "new"
 
   const change = async (request, message) => {
     if (await act(request, message)) list.reload();
   };
   const text = search.trim().toLowerCase();
-  const rows = list.items.filter((s) => (plan === "ALL" || s.planType === plan) && `${s.key} ${s.name}`.toLowerCase().includes(text));
+  const rows = list.items.filter((s) =>
+    `${s.key} ${s.name}`.toLowerCase().includes(text)
+    && (plan === "ALL" || s.planType === plan)
+    && (state === "ALL" || s.isActive === (state === "ON")));
+  const active = list.items.filter((s) => s.isActive).length;
 
   const columns = [
     {
@@ -91,11 +96,12 @@ export default function ServicesPage() {
 
   return (
     <>
-      <PageHeader title="Service Management" subtitle="The services projects can use, and whether each is free or paid."
+      <PageHeader title="Service Management" subtitle={list.loading || list.error ? "The services projects can use, and whether each is free or paid." : `${active} of ${list.items.length} services are active.`}
         action={canEdit && <button type="button" className="ff-btn ff-btn--primary" onClick={() => setEditing("new")}><Plus size={14} /> New service</button>} />
       <div className="ff-filters">
         <SearchBox value={search} onChange={setSearch} placeholder="Search by key or name" />
         <Chips label="Plan" value={plan} onChange={setPlan} options={[["ALL", "All"], ["FREE", "Free"], ["PAID", "Paid"]]} />
+        <Chips label="State" value={state} onChange={setState} options={[["ALL", "Any state"], ["ON", "Active"], ["OFF", "Inactive"]]} />
       </div>
       <DataTable list={list} rows={rows} rowKey="serviceId" columns={columns} emptyText="No services found" isMuted={(s) => !s.isActive} />
       {editing && (

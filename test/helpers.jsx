@@ -6,7 +6,7 @@ export const serve = (http, routes) => {
   const adapter = vi.fn(async (config) => {
     const route = routes[`${config.method.toUpperCase()} ${config.url}`];
     if (!route) throw new Error(`Unexpected request: ${config.method} ${config.url}`);
-    const [status, data] = typeof route === "function" ? route(config) : route;
+    const [status, data] = typeof route === "function" ? await route(config) : route;
     const response = { status, data, config, headers: {} };
     if (status < 400) return response;
     throw Object.assign(new Error(`status ${status}`), { config, response });

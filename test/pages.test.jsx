@@ -86,6 +86,34 @@ describe("configuration", () => {
   });
 });
 
+describe("saving", () => {
+  const routes = (put) => ({ "GET /api/internal/config": [200, { data: [PAIR] }], "PUT /api/internal/config/p1": put });
+  const editValue = async (value) => {
+    await screen.findByText("LIMIT");
+    click("Edit");
+    fireEvent.change(within(screen.getByRole("dialog")).getByDisplayValue("5"), { target: { value } });
+    click("Save changes");
+  };
+
+  it("stores values without stray spaces or line breaks", async () => {
+    const { server } = await openApp("/config", { routes: routes([200, { success: true }]) });
+    await editValue(" 5000\n");
+    await screen.findByText("LIMIT updated");
+    expect(server.sent("put", "/api/internal/config/p1")[0].value).toBe("5000");
+  });
+
+  it("cannot be dismissed halfway, and then shows why it failed", async () => {
+    let answer;
+    await openApp("/config", { routes: routes(() => new Promise((resolve) => { answer = resolve; })) });
+    await editValue("6");
+    await waitFor(() => expect(answer).toBeDefined());
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    answer([500, { message: "Database is down" }]);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Database is down");
+  });
+});
+
 describe("partner discounts", () => {
   const API = "/api/internal/partner-codes";
 

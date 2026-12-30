@@ -33,9 +33,10 @@ function FlagForm({ flag, onClose, onSaved }) {
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
   const save = async () => {
-    if (flag) await api.put(`${API}/${flag.id}`, form);
-    else await api.post(API, form);
-    onSaved(`${form.key} ${flag ? "updated" : "created"}`);
+    const body = { ...form, key: form.key.trim(), value: form.value.trim() };
+    if (flag) await api.put(`${API}/${flag.id}`, body);
+    else await api.post(API, body);
+    onSaved(`${body.key} ${flag ? "updated" : "created"}`);
   };
 
   return (
@@ -43,7 +44,9 @@ function FlagForm({ flag, onClose, onSaved }) {
       <Field label="Key" hint="Lower case with underscores">
         <input required value={form.key} placeholder="feature_key_name" onChange={(e) => setForm({ ...form, key: e.target.value.replace(/\s/g, "_").toLowerCase() })} />
       </Field>
-      <Field label="Value"><textarea required value={form.value} onChange={set("value")} placeholder="enabled" /></Field>
+      <Field label="Value">
+        <textarea required value={form.value} onChange={set("value")} onBlur={() => setForm({ ...form, value: form.value.trim() })} placeholder="enabled" />
+      </Field>
       <Field label="Category">
         <select value={form.category} onChange={set("category")}>{CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
       </Field>

@@ -10,19 +10,21 @@ export const REGIONS = {
 const REGION_KEY = "hora_region";
 const LEGACY_TOKEN_KEY = "internal_token";
 
-/** The region requests go to. Everything that shows a region must read it from here. */
-export const getRegion = () => {
-  const saved = localStorage.getItem(REGION_KEY);
-  return Object.hasOwn(REGIONS, saved ?? "") ? saved : "PROD";
-};
+// Read once: the API client keeps the region it started with, while another tab
+// can change the saved one. The region shown must be the one being changed.
+const saved = localStorage.getItem(REGION_KEY);
+const region = Object.hasOwn(REGIONS, saved ?? "") ? saved : "PROD";
+
+/** The region this tab's requests go to. Everything that shows a region must read it from here. */
+export const getRegion = () => region;
 
 /** Reloads, so no data from the previous region stays on screen. */
-export const switchRegion = (region) => {
-  localStorage.setItem(REGION_KEY, region);
+export const switchRegion = (next) => {
+  localStorage.setItem(REGION_KEY, next);
   window.location.reload();
 };
 
-export const tokenKeyFor = (region) => `internal_token:${region}`;
+export const tokenKeyFor = (name) => `internal_token:${name}`;
 
 /** One token used to be shared by all regions; it belongs to the region in use. */
 export const migrateLegacyToken = () => {

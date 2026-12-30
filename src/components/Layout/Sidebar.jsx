@@ -1,22 +1,17 @@
 import { Home, LogOut, PanelLeftClose, User, Zap } from "lucide-react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { Link, NavLink } from "react-router-dom";
 import RegionSelect from "../RegionSelect";
 import { roleLabel } from "../../access";
-import { session } from "../../services/api";
 import { getRegion } from "../../services/regions";
-import { signedOut } from "../../store/authSlice";
+import { useLogout } from "../../hooks/useLogout";
 import { toolsFor } from "../../tools";
 
 export default function Sidebar({ isOpen, onToggle, onNavigate }) {
-  const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
   const region = getRegion();
 
-  const logout = () => {
-    session.logout();
-    dispatch(signedOut());
-  };
+  const logout = useLogout();
 
   return (
     <aside className={`sidebar ${isOpen ? "open" : "collapsed"}`}>
