@@ -41,18 +41,6 @@ $shadow-sm:     0 1px 3px rgba(15,20,50,.06), 0 1px 8px rgba(15,20,50,.04);
 $shadow-md:     0 4px 16px rgba(90,95,214,.1), 0 1px 4px rgba(15,20,50,.06);
 $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
 
-// ── Page ──────────────────────────────────────────────────────
-.ff-page {
-  min-height: 100vh;
-  background: $bg-page;
-  padding: 36px 44px 60px;
-  font-family: 'DM Sans', -apple-system, sans-serif;
-  color: $text;
-  -webkit-font-smoothing: antialiased;
-
-  @media (max-width: 900px) { padding: 24px 20px 48px; }
-}
-
 // ── Header ────────────────────────────────────────────────────
 .ff-header {
   display: flex;
@@ -85,50 +73,6 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
     font-size: 13px;
     color: $text-muted;
   }
-}
-
-// ── Stat row ──────────────────────────────────────────────────
-.ff-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  margin-bottom: 24px;
-
-  @media (max-width: 700px) { grid-template-columns: repeat(2, 1fr); }
-}
-
-.ff-stat {
-  background: $bg-card;
-  border: 1px solid $border;
-  border-radius: $radius;
-  padding: 16px 20px;
-  box-shadow: $shadow-sm;
-  border-left: 3px solid transparent;
-  transition: box-shadow .18s;
-
-  &:hover { box-shadow: $shadow-md; }
-
-  &__val {
-    display: block;
-    font-family: 'Syne', sans-serif;
-    font-size: 26px;
-    font-weight: 800;
-    line-height: 1;
-    margin-bottom: 4px;
-  }
-
-  &__label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: .07em;
-    color: $text-muted;
-    font-weight: 600;
-  }
-
-  &--purple { border-left-color: $hora;   .ff-stat__val { color: $hora;   } }
-  &--green  { border-left-color: $green;  .ff-stat__val { color: $green;  } }
-  &--red    { border-left-color: $red;    .ff-stat__val { color: $red;    } }
-  &--amber  { border-left-color: $amber;  .ff-stat__val { color: $amber;  } }
 }
 
 // ── Filters ───────────────────────────────────────────────────
@@ -181,13 +125,6 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
   flex-wrap: wrap;
 }
 
-.ff-filter-divider {
-  width: 1px;
-  height: 20px;
-  background: $border;
-  margin: 0 4px;
-}
-
 // ── Chips ─────────────────────────────────────────────────────
 .ff-chip {
   background: $bg-page;
@@ -210,12 +147,6 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
     font-weight: 600;
   }
 
-  &--state {
-    background: #f0fdf4;
-    border-color: $green-border;
-    color: $green;
-    font-weight: 600;
-  }
 }
 
 // ── Table ─────────────────────────────────────────────────────
@@ -223,90 +154,110 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
   background: $bg-card;
   border: 1px solid $border;
   border-radius: $radius;
-  overflow: hidden;
+  overflow-x: auto;
   box-shadow: $shadow-sm;
 
-  &__head {
-    display: grid;
-    grid-template-columns: 60px 220px 150px 110px 1fr 210px;
-    gap: 0;
-    padding: 10px 20px;
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+  th {
+    padding: 10px 16px;
     background: #f8f9fc;
-    border-bottom: 1px solid $border;
-
-    span {
-      font-size: 11px;
-      font-weight: 700;
-      color: $text-muted;
-      text-transform: uppercase;
-      letter-spacing: .07em;
-    }
-
-    @media (max-width: 1100px) { display: none; }
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-align: left;
+    text-transform: uppercase;
+    color: $text-sub;
   }
 
-  &__body { display: flex; flex-direction: column; }
+  td {
+    padding: 13px 16px;
+    border-top: 1px solid $border;
+    color: $text-sub;
+    vertical-align: middle;
+  }
+
+  strong { color: $text; }
+  .is-muted td { background: #fafafa; }
+  .is-muted td:not(:first-child):not(:last-child) { opacity: .6; }
 }
 
-// ── Row ───────────────────────────────────────────────────────
-.ff-row-wrap {
-  animation: ffFadeIn .22s ease both;
-  border-bottom: 1px solid $border;
-
-  &:last-child { border-bottom: none; }
+// Each row becomes a card; labels come from data-label.
+@media (max-width: 900px) {
+  .ff-table {
+    thead { display: none; }
+    tr { display: block; padding: 10px 0; border-top: 1px solid $border; }
+    td { display: flex; justify-content: space-between; gap: 16px; padding: 6px 16px; border: 0; text-align: right; }
+    td::before { content: attr(data-label); font-weight: 600; color: $text-sub; text-align: left; }
+  }
 }
 
-@keyframes ffFadeIn {
-  from { opacity: 0; transform: translateY(5px); }
-  to   { opacity: 1; transform: none; }
+.ff-actions, .ff-confirm { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+.ff-spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid $border;
+  border-top-color: $hora;
+  border-radius: 50%;
+  animation: ffSpin .8s linear infinite;
 }
 
-.ff-row {
-  display: grid;
-  grid-template-columns: 60px 220px 150px 110px 1fr 210px;
+@keyframes ffSpin { to { transform: rotate(360deg); } }
+@keyframes ffFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.ff-error {
+  padding: 10px 14px;
+  border: 1px solid $red-border;
+  border-radius: $radius-sm;
+  background: $red-bg;
+  color: $red;
+  font-size: 13px;
+}
+
+.ff-panel {
+  max-width: 480px;
+  padding: 24px;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background: $bg-card;
+  font-size: 14px;
+  color: $text-sub;
+
+  h2 { margin-bottom: 8px; font-size: 17px; color: $text; }
+}
+
+.ff-form { display: flex; flex-direction: column; gap: 16px; }
+.ff-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 36px 0 16px; h2 { font-size: 18px; } }
+.ff-select { padding: 6px 8px; border: 1px solid $border-dark; border-radius: $radius-xs; background: $bg-card; }
+
+// ── Tool cards ────────────────────────────────────────────────
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+
+.tool-card {
+  display: block;
+  padding: 20px;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background: $bg-card;
+  color: $hora;
+  text-decoration: none;
+
+  h2 { margin: 10px 0 6px; font-size: 15px; color: $text; }
+  p { font-size: 13px; line-height: 1.5; color: $text-sub; }
+}
+
+a.tool-card:hover { border-color: $hora; box-shadow: $shadow-md; }
+
+.dashboard-intro {
+  display: flex;
   align-items: center;
-  gap: 0;
-  padding: 13px 20px;
-  transition: background .15s;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 28px;
 
-  &:hover { background: #fafbff; }
-
-  &--inactive {
-    opacity: .55;
-    background: #fafafa;
-
-    .ff-code { color: $text-muted; }
-  }
-
-  &__toggle  { display: flex; align-items: center; }
-  &__key     { padding-right: 12px; }
-  &__value   { padding-right: 12px; }
-  &__category { }
-  &__description {
-    font-size: 12px;
-    color: $text-muted;
-    padding-right: 16px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: wrap;
-  }
-
-  @media (max-width: 1100px) {
-    grid-template-columns: 44px 1fr;
-    grid-template-rows: auto auto auto;
-    gap: 6px;
-    padding: 14px 16px;
-
-    &__key, &__value, &__category, &__description, &__actions {
-      grid-column: 2;
-    }
-  }
+  img { width: 260px; border-radius: 16px; }
+  @media (max-width: 800px) { img { display: none; } }
 }
 
 // ── Code / value ──────────────────────────────────────────────
@@ -394,6 +345,7 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
   }
 
   &:hover { filter: brightness(0.96); }
+  &:disabled { cursor: not-allowed; opacity: .6; }
 }
 
 // ── Action buttons ────────────────────────────────────────────
@@ -421,18 +373,12 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
     color: $green;
   }
 
-  &--confirm {
-    background: $green-bg;
-    border-color: $green-border;
-    color: $green;
-  }
-
   &--delete {
     color: $red;
     border-color: $red-border;
     background: $red-bg;
 
-    &:hover { background: darken($red-bg, 3%); }
+    &:hover { background: #ffe9e9; }
   }
 }
 
@@ -502,6 +448,9 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
   border-radius: 16px;
   width: 100%;
   max-width: 480px;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 24px 64px rgba(15,20,50,.18);
   overflow: hidden;
 
@@ -533,6 +482,8 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
 
   &__body {
     padding: 20px 28px;
+    overflow-y: auto;
+    font-size: 14px;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -548,7 +499,8 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
 
 // ── Form fields (modal) ───────────────────────────────────────
 .ff-field {
-  label {
+  label,
+  &__label {
     display: block;
     font-size: 12px;
     font-weight: 600;
@@ -558,10 +510,9 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
     margin-bottom: 7px;
   }
 
-  input[type="text"],
-  input[type="email"],
+  input,
   textarea,
-  select.ff-select-input {
+  select {
     width: 100%;
     background: $bg-page;
     border: 1.5px solid $border;
@@ -574,6 +525,7 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
     transition: border-color .18s, box-shadow .18s;
 
     &::placeholder { color: $text-muted; font-family: inherit; }
+    &:disabled { color: $text-sub; cursor: not-allowed; }
     &:focus { border-color: $hora; box-shadow: 0 0 0 3px $hora-dim; }
   }
   
@@ -594,27 +546,8 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
     align-items: center;
     justify-content: space-between;
 
-    label { margin-bottom: 0; }
+    .ff-field__label { margin-bottom: 0; }
   }
-}
-
-// Category radio group
-.ff-cat-radio {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-
-  input[type="radio"] { display: none; }
-}
-
-.ff-cat-option {
-  cursor: pointer;
-  opacity: .6;
-  transition: opacity .15s;
-  border-radius: 100px;
-
-  &:hover  { opacity: .85; }
-  &--active { opacity: 1; }
 }
 
 // ── Toast ─────────────────────────────────────────────────────
@@ -644,20 +577,6 @@ $shadow-hover:  0 8px 28px rgba(90,95,214,.14);
     border: 1px solid $red-border;
     color: $red;
   }
-}
-
-// ── Footer ────────────────────────────────────────────────────
-.ff-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid $border;
-  font-size: 12px;
-  color: $text-muted;
-
-  strong { color: $text-sub; }
 }
 
 // ── Scrollbar ─────────────────────────────────────────────────

@@ -1,16 +1,35 @@
-# React + Vite
+# Hora ToolBox
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The internal tool for Hora staff: services, feature flags, configuration, chat commands, partner discounts, client demos and staff accounts. It manages the backend in `Backend_SD`.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev     # http://localhost:5175
+npm test
+npm run lint
+npm run build
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Regions
 
-## React Compiler
+The region (DEV, STAGE, PROD) picks the backend every page works on. The addresses are in `src/services/regions.js`. Each region has its own staff accounts and login; with none chosen, ToolBox uses PROD.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Client demos
 
-## Expanding the ESLint configuration
+Demos run on a separate backend with its own staff accounts (`deploy/DEMO.md` in `Backend_SD`), so the Client Demos page has its own login. To connect it, build with:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+VITE_DEMO_BACKEND_URL=https://<the demo backend>
+```
+
+ToolBox's own address must also be in `ALLOWED_ORIGINS` on that backend.
+
+## Code
+
+| Path | What it holds |
+| --- | --- |
+| `src/tools.js` | The list of tools in the sidebar and dashboard |
+| `src/access.js` | Staff access levels. The server enforces them; the app only hides what would be refused |
+| `src/services/` | API clients, one login per backend |
+| `src/components/ui/` | Table, dialogs, form fields and messages shared by every page |
+| `src/pages/` | One file per page |
