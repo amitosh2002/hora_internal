@@ -110,7 +110,9 @@ function DemoList() {
       <PageHeader title="Client Demos" subtitle={SUBTITLE}
         action={
           <div className="ff-actions">
-            <button type="button" className="ff-btn ff-btn--ghost" onClick={() => { demoSession.logout(); window.dispatchEvent(new Event(DEMO_SIGNED_OUT)); }}><LogOut size={14} /> Sign out of demos</button>
+            {!demoSession.hasPass() && (
+              <button type="button" className="ff-btn ff-btn--ghost" onClick={() => { demoSession.logout(); window.dispatchEvent(new Event(DEMO_SIGNED_OUT)); }}><LogOut size={14} /> Sign out of demos</button>
+            )}
             <button type="button" className="ff-btn ff-btn--primary" onClick={() => setCreating(true)}><Plus size={14} /> New demo</button>
           </div>
         } />
@@ -129,8 +131,17 @@ function DemoList() {
 }
 
 export default function DemosPage() {
-  const [signedIn, setSignedIn] = useState(demoSession.hasSession);
+  const [signedIn, setSignedIn] = useState(null); // null while connecting
+  const [error, setError] = useState(null);
   const onSignedOut = useCallback(() => setSignedIn(false), []);
+
+  const connect = useCallback(
+    () => demoSession.connect().then(setSignedIn, (err) => setError(errorMessage(err, "You could not be signed in to the demo server."))),
+    [],
+  );
+  useEffect(() => {
+    if (demoBackendUrl()) connect();
+  }, [connect]);
 
   useEffect(() => {
     window.addEventListener(DEMO_SIGNED_OUT, onSignedOut);
@@ -145,6 +156,21 @@ export default function DemosPage() {
           <h2>The demo server is not connected</h2>
           <p>Set <code className="ff-code">VITE_DEMO_BACKEND_URL</code> to the demo backend&apos;s address and rebuild ToolBox.</p>
         </div>
+      </>
+    );
+  }
+  if (signedIn === null) {
+    return (
+      <>
+        <PageHeader title="Client Demos" subtitle={SUBTITLE} />
+        {error ? (
+          <div className="ff-panel">
+            <p className="ff-error" role="alert">{error}</p>
+            <button type="button" className="ff-btn ff-btn--primary" onClick={() => { setError(null); connect(); }}>Try again</button>
+          </div>
+        ) : (
+          <p role="status">Connecting to the demo server…</p>
+        )}
       </>
     );
   }

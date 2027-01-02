@@ -150,8 +150,54 @@ describe("client demos", () => {
   const API = "/api/internal/demos";
   const demo = { demoId: "d1", clientName: "Acme", status: "active", createdBy: "sam@example.com", expiresAt: "2027-01-10T00:00:00Z", openCount: 0 };
 
-  it("has its own login, then shows a new link once", async () => {
+  const PASS = "POST /api/internal/auth/demo-pass";
+  const noPass = { [PASS]: [404, { code: "DEMO_PASS_UNAVAILABLE" }] };
+
+  it("needs no second login where the region gives a pass, and renews it before it ends", async () => {
+    let made = 0;
     const { server, demoServer } = await openApp("/demos", {
+      // 30 seconds is inside the renewal margin, so the next request needs a new one.
+      routes: { [PASS]: () => [200, { pass: `pass-${++made}`, expiresIn: made === 1 ? 30 : 600 }] },
+      demoRoutes: { [`GET ${API}`]: [200, { demos: [demo] }], [`POST ${API}/d1/revoke`]: [200, { demo }] },
+    });
+    await screen.findByText("Acme");
+    expect(demoServer.headers()).toEqual(["Bearer pass-2"]);
+    expect(screen.queryByText("Sign in to the demo server")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sign out of demos/ })).not.toBeInTheDocument();
+
+    click("End demo");
+    click("Yes");
+    await screen.findByText("The demo for Acme has ended");
+    expect(new Set(demoServer.headers())).toEqual(new Set(["Bearer pass-2"]));
+    expect(server.headers()).not.toContain("Bearer pass-2");
+    expect(JSON.stringify({ ...localStorage })).not.toContain("pass-");
+  });
+
+  it("offers the demo login, without trying forever, when the demo server refuses the pass", async () => {
+    const { demoServer } = await openApp("/demos", {
+      routes: { [PASS]: [200, { pass: "pass", expiresIn: 600 }] },
+      demoRoutes: { [`GET ${API}`]: [403, { message: "Forbidden: Invalid or expired token" }] },
+    });
+    expect(await screen.findByText("Sign in to the demo server")).toBeInTheDocument();
+    expect(demoServer.headers()).toHaveLength(1);
+    expect(localStorage.getItem("internal_token:PROD")).toBe("tok");
+  });
+
+  it("can try again when the pass could not be made", async () => {
+    let up = false;
+    await openApp("/demos", {
+      routes: { [PASS]: () => (up ? [200, { pass: "pass", expiresIn: 600 }] : [500, {}]) },
+      demoRoutes: { [`GET ${API}`]: [200, { demos: [] }] },
+    });
+    expect(await screen.findByText("You could not be signed in to the demo server.")).toBeInTheDocument();
+    up = true;
+    click("Try again");
+    expect(await screen.findByText("No demos yet")).toBeInTheDocument();
+  });
+
+  it("without a pass has its own login, then shows a new link once", async () => {
+    const { server, demoServer } = await openApp("/demos", {
+      routes: noPass,
       demoRoutes: {
         "POST /api/internal/auth/login": [200, { token: "demo-token", user: { id: "x", name: "Sam", accessType: 400 } }],
         [`GET ${API}`]: [200, { demos: [] }],
@@ -178,7 +224,7 @@ describe("client demos", () => {
 
   it("asks to sign in again when the demo login expires, leaving the main one alone", async () => {
     localStorage.setItem("internal_token:DEMO", "old");
-    await openApp("/demos", { demoRoutes: { [`GET ${API}`]: [403, { message: "Forbidden: Invalid or expired token" }] } });
+    await openApp("/demos", { routes: noPass, demoRoutes: { [`GET ${API}`]: [403, { message: "Forbidden: Invalid or expired token" }] } });
     expect(await screen.findByText("Sign in to the demo server")).toBeInTheDocument();
     await waitFor(() => expect(localStorage.getItem("internal_token:DEMO")).toBeNull());
     expect(localStorage.getItem("internal_token:PROD")).toBe("tok");
