@@ -16,7 +16,7 @@ The region (DEV, STAGE, PROD) picks the backend every page works on. The address
 
 ## Client demos
 
-Demos run on a separate backend with its own staff accounts (`deploy/DEMO.md` in `Backend_SD`), so the Client Demos page has its own login. To connect it, build with:
+Demos run on a separate backend with its own staff accounts (`deploy/DEMO.md` in `Backend_SD`), so the Client Demos page asks your region for a short pass to it. In a region that gives none (`DEMO_PASS_PRIVATE_KEY` is not set there), the page asks for a demo server login. To connect it, build with:
 
 ```bash
 VITE_DEMO_BACKEND_URL=https://<the demo backend>
