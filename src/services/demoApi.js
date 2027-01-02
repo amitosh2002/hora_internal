@@ -42,6 +42,7 @@ export const demoSession = {
   connect: async () => {
     try {
       await getPass();
+      client.logout(); // a saved demo login would be sent instead of the pass
       return true;
     } catch (error) {
       if (error.response?.status === 404) return client.hasSession();

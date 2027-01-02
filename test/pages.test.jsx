@@ -173,6 +173,17 @@ describe("client demos", () => {
     expect(JSON.stringify({ ...localStorage })).not.toContain("pass-");
   });
 
+  it("uses the pass, not an older demo login saved in the browser", async () => {
+    localStorage.setItem("internal_token:DEMO", "old");
+    const { demoServer } = await openApp("/demos", {
+      routes: { [PASS]: [200, { pass: "pass", expiresIn: 600 }] },
+      demoRoutes: { [`GET ${API}`]: [200, { demos: [] }] },
+    });
+    await screen.findByText("No demos yet");
+    expect(demoServer.headers()).toEqual(["Bearer pass"]);
+    expect(localStorage.getItem("internal_token:DEMO")).toBeNull();
+  });
+
   it("offers the demo login, without trying forever, when the demo server refuses the pass", async () => {
     const { demoServer } = await openApp("/demos", {
       routes: { [PASS]: [200, { pass: "pass", expiresIn: 600 }] },
